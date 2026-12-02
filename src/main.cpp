@@ -1,5 +1,4 @@
 #include<iostream>
-#include<cstdlib>
 #include "sudoku.h"
 using namespace std;
 
@@ -19,6 +18,8 @@ void clearScreen() {
 }
 
 int board[9][9] = {0};
+
+// Predefined board (uncomment to use it directly)
 // int board[9][9] = {
 //     {5,3,0,0,7,0,0,0,0},
 //     {6,0,0,1,9,5,0,0,0},
@@ -34,13 +35,15 @@ int board[9][9] = {0};
 int main(){
     if (isBoardEmpty(board)) {
         printBoard(board);
+
         cout << "Enter row number (0 to stop): ";
         int row;
         cin >> row;
-        while (row!=0){
-            if (row<0 || row>9){
+
+        while (row != 0) {
+            if (row < 0 || row > 9) {
                 clearScreen();
-                cout << "Invalid input\n";
+                cout << "Invalid row number\n";
                 printBoard(board);
                 cout << "Enter row number (0 to stop): ";
                 cin >> row;
@@ -48,37 +51,65 @@ int main(){
                 int col;
                 cout << "Enter column number (0 to stop): ";
                 cin >> col;
-                while (col!=0){
-                    if (col<0 || col>9){
+
+                while (col != 0) {
+                    if (col < 0 || col > 9) {
                         clearScreen();
-                        cout << "Invalid input\n";
+                        cout << "Invalid column number\n";
                         printBoard(board);
                         cout << "Enter row number (0 to stop): " << row << endl;
                         cout << "Enter column number (0 to stop): ";
                         cin >> col;
-                    } else{
-                        cout << "Enter number to be setted (0 to clear cell): ";
+                    } 
+                    else {
+                        cout << "Enter number (0 to clear cell): ";
                         int num;
                         cin >> num;
-                        if (num >= 0 && num <= 9){
-                            board[row-1][col-1] = num;
+
+                        if (num >= 0 && num <= 9) {
+                            if (num == 0) {
+                                board[row - 1][col - 1] = 0;
+                            } else {
+                                int oldValue = board[row - 1][col - 1];
+                                board[row - 1][col - 1] = 0;
+
+                                if (isValid(board, row - 1, col - 1, num)) {
+                                    board[row - 1][col - 1] = num;
+                                } 
+                                else {
+                                    board[row - 1][col - 1] = oldValue;
+
+                                    clearScreen();
+                                    cout << "Invalid move! Number conflicts with Sudoku rules.\n";
+                                    printBoard(board);
+
+                                    cout << "Enter row number (0 to stop): " << row << endl;
+                                    cout << "Enter column number (0 to stop): " << col << endl;
+                                    continue;
+                                }
+                            }
+
                             clearScreen();
                             printBoard(board);
+
                             cout << "Enter row number (0 to stop): " << row << endl;
                             cout << "Enter column number (0 to stop): ";
                             cin >> col;
-                        } else {
+                        } 
+                        else {
                             clearScreen();
-                            cout << "Invalid input\n";
+                            cout << "Invalid number! Enter a number between 0 and 9.\n";
                             printBoard(board);
-                            cout << "Enter row number (0 to stop): " << row << endl;
-                            cout << "Enter column number (0 to stop): " << col << endl; 
-                        }
 
+                            cout << "Enter row number (0 to stop): " << row << endl;
+                            cout << "Enter column number (0 to stop): " << col << endl;
+                        }
                     }
                 }
+
                 clearScreen();
                 printBoard(board);
+
                 cout << "Enter row number (0 to stop): ";
                 cin >> row;
             }
