@@ -1,5 +1,6 @@
-#include<iostream>
+#include <iostream>
 #include "sudoku.h"
+#include <set>
 using namespace std;
 
 void printBoard(int board[9][9]){
@@ -76,4 +77,53 @@ bool solveSudoku(int board[9][9]){
         }
     }
     return false;
+}
+
+bool isBoardValid(int board[9][9]) {
+    for (int j = 0; j < 9; j++) {
+        set<int> r_set;
+        set<int> c_set;
+
+        for (int i = 0; i < 9; i++) {
+            if (board[j][i] < 0 || board[j][i] > 9 ||
+                board[i][j] < 0 || board[i][j] > 9) {
+                return false;
+            }
+
+            if (board[j][i] != 0) {
+                if (r_set.count(board[j][i])) {
+                    return false;
+                }
+                r_set.insert(board[j][i]);
+            }
+
+            if (board[i][j] != 0) {
+                if (c_set.count(board[i][j])) {
+                    return false;
+                }
+                c_set.insert(board[i][j]);
+            }
+        }
+    }
+
+    for (int i = 0; i < 3; i++) {
+        for (int j = 0; j < 3; j++) {
+
+            set<int> box_set;
+
+            for (int row = i * 3; row < i * 3 + 3; row++) {
+                for (int col = j * 3; col < j * 3 + 3; col++) {
+
+                    if (board[row][col] != 0) {
+                        if (box_set.count(board[row][col])) {
+                            return false;
+                        }
+                        box_set.insert(board[row][col]);
+                    }
+                }
+            }
+        }
+    }
+
+    return true;
 }

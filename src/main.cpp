@@ -19,7 +19,7 @@ void clearScreen() {
 
 int board[9][9] = {0};
 
-// Predefined board (uncomment to use it directly)
+// Predefined board (uncomment and change to use it directly)
 // int board[9][9] = {
 //     {5,3,0,0,7,0,0,0,0},
 //     {6,0,0,1,9,5,0,0,0},
@@ -116,11 +116,15 @@ int main(){
         }
     }
 
-    bool solve = solveSudoku(board);
-    if (solve){
+    if (!isBoardValid(board)) {
+        cout << "Invalid Sudoku board!" << endl;
+    }
+    else if (solveSudoku(board)) {
+        cout << "Sudoku solved!" << endl;
         printBoard(board);
-    } else {
-        cout << "No solution exists\n";
+    }
+    else {
+        cout << "No solution exists!" << endl;
     }
     return 0;
 }
