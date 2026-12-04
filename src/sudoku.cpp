@@ -1,164 +1,274 @@
+#include <algorithm>
 #include <iostream>
-#include "sudoku.h"
 #include <set>
+#include <utility>
 #include <vector>
+
+#include "sudoku.h"
+
 using namespace std;
 
-void printBoard(int board[9][9]){
-    for (int i = 0; i < 9; i++){
-        if (i % 3 == 0 && i != 0) {
-            cout << "------+-------+------\n";
-        }
+namespace {
+constexpr int kGridSize = 9;
+constexpr int kBoxSize = 3;
 
-        for (int j = 0; j < 9; j++){
-            if (j % 3 == 0 && j != 0) {
-                cout << "| ";
-            }
-
-            if (board[i][j] > 0 && board[i][j] <= 9){
-                cout << board[i][j] << " ";
-            } else {
-                cout << ". ";
-            }
-        }
-        cout << "\n";
-    }
-}
-
-bool findEmptyCell(int board[9][9], int &row, int &col) {
-    vector<vector<int>> empty_cells{};
-    for (int i = 0; i < 9; i++) {
-        for (int j = 0; j < 9; j++) {
-            if (board[i][j] == 0) {
-                empty_cells.push_back({i, j, 0});
-            }
-        }
-    }
-
-    if (empty_cells.size() == 0) {
-        return false;
-    }
-
-    for (auto &cell : empty_cells) {
-        int r = cell[0];
-        int c = cell[1];
-
-        for (int num = 1; num < 10; num++) {
-            if (isValid(board, r, c, num)) {
-                cell[2]++;
-            }
-        }
-    }
-
-    int lowest = 10;
-
-    for (auto cell : empty_cells) {
-        int r = cell[0];
-        int c = cell[1];
-
-        if (cell[2] == 0) {
-            row = r;
-            col = c;
+bool hasCandidate(int board[kGridSize][kGridSize], int row, int col) {
+    for (int num = 1; num <= kGridSize; ++num) {
+        if (isValid(board, row, col, num)) {
             return true;
-        }
-
-        if (cell[2] < lowest) {
-            row = r;
-            col = c;
-            lowest = cell[2];
-        }
-    }
-
-    return true;
-}
-
-bool isValid(int board[9][9], int row, int col, int num){
-    for (int i = 0; i < 9; i++){
-        if (board[row][i]==num){
-            return false;
-        }
-        if (board[i][col]==num){
-            return false;
-        }
-    }
-    int startRow = (row / 3) * 3;
-    int startCol = (col / 3) * 3;
-    for (int i = startRow; i < startRow + 3; i++){
-        for (int j = startCol; j < startCol + 3; j++){
-            if (board[i][j]==num){
-                return false;
-            }
-        }
-    }
-    return true;
-}
-
-bool solveSudoku(int board[9][9]){
-    int empty_r, empty_c;
-    bool solved = findEmptyCell(board, empty_r, empty_c);
-    if (!solved){
-        return true;
-    }
-    for (int num = 1; num < 10; num++){
-        bool check = isValid(board, empty_r, empty_c, num);
-        if (check){
-            board[empty_r][empty_c] = num;
-            bool works = solveSudoku(board);
-            if (!works){
-                board[empty_r][empty_c] = 0;
-            } else {
-                return true;
-            }
         }
     }
     return false;
 }
+}
 
-bool isBoardValid(int board[9][9]) {
-    for (int j = 0; j < 9; j++) {
-        set<int> r_set;
-        set<int> c_set;
+void printBoard(int board[kGridSize][kGridSize]) {
+    for (int row = 0; row < kGridSize; ++row) {
+        if (row != 0 && row % kBoxSize == 0) {
+            cout << "------+-------+------\n";
+        }
 
-        for (int i = 0; i < 9; i++) {
-            if (board[j][i] < 0 || board[j][i] > 9 ||
-                board[i][j] < 0 || board[i][j] > 9) {
+        for (int col = 0; col < kGridSize; ++col) {
+            if (col != 0 && col % kBoxSize == 0) {
+                cout << "| ";
+            }
+
+            if (board[row][col] >= 1 && board[row][col] <= kGridSize) {
+                cout << board[row][col] << ' ';
+            } else {
+                cout << ". ";
+            }
+        }
+
+        cout << '\n';
+    }
+}
+
+bool isBoardValid(int board[kGridSize][kGridSize]) {
+    for (int i = 0; i < kGridSize; ++i) {
+        set<int> rowValues;
+        set<int> colValues;
+
+        for (int j = 0; j < kGridSize; ++j) {
+            const int rowValue = board[i][j];
+            const int colValue = board[j][i];
+
+            if (rowValue < 0 || rowValue > kGridSize ||
+                colValue < 0 || colValue > kGridSize) {
                 return false;
             }
 
-            if (board[j][i] != 0) {
-                if (r_set.count(board[j][i])) {
-                    return false;
-                }
-                r_set.insert(board[j][i]);
+            if (rowValue != 0 && !rowValues.insert(rowValue).second) {
+                return false;
             }
 
-            if (board[i][j] != 0) {
-                if (c_set.count(board[i][j])) {
-                    return false;
-                }
-                c_set.insert(board[i][j]);
+            if (colValue != 0 && !colValues.insert(colValue).second) {
+                return false;
             }
         }
     }
 
-    for (int i = 0; i < 3; i++) {
-        for (int j = 0; j < 3; j++) {
+    for (int boxRow = 0; boxRow < kBoxSize; ++boxRow) {
+        for (int boxCol = 0; boxCol < kBoxSize; ++boxCol) {
+            set<int> boxValues;
+            const int startRow = boxRow * kBoxSize;
+            const int startCol = boxCol * kBoxSize;
 
-            set<int> box_set;
+            for (int row = startRow; row < startRow + kBoxSize; ++row) {
+                for (int col = startCol; col < startCol + kBoxSize; ++col) {
+                    const int value = board[row][col];
 
-            for (int row = i * 3; row < i * 3 + 3; row++) {
-                for (int col = j * 3; col < j * 3 + 3; col++) {
-
-                    if (board[row][col] != 0) {
-                        if (box_set.count(board[row][col])) {
-                            return false;
-                        }
-                        box_set.insert(board[row][col]);
+                    if (value != 0 && !boxValues.insert(value).second) {
+                        return false;
                     }
                 }
             }
         }
     }
+    return true;
+}
+
+bool findEmptyCell(int board[kGridSize][kGridSize], int& row, int& col) {
+    struct EmptyCell {
+        int row;
+        int col;
+        int candidateCount;
+    };
+
+    vector<EmptyCell> emptyCells;
+    for (int r = 0; r < kGridSize; ++r) {
+        for (int c = 0; c < kGridSize; ++c) {
+            if (board[r][c] == 0) {
+                emptyCells.push_back({r, c, 0});
+            }
+        }
+    }
+
+    if (emptyCells.empty()) {
+        return false;
+    }
+
+    for (EmptyCell& cell : emptyCells) {
+        for (int num = 1; num <= kGridSize; ++num) {
+            if (isValid(board, cell.row, cell.col, num)) {
+                ++cell.candidateCount;
+            }
+        }
+    }
+
+    int lowestCandidateCount = kGridSize + 1;
+
+    for (const EmptyCell& cell : emptyCells) {
+        if (cell.candidateCount == 0) {
+            row = cell.row;
+            col = cell.col;
+            return true;
+        }
+
+        if (cell.candidateCount < lowestCandidateCount) {
+            lowestCandidateCount = cell.candidateCount;
+            row = cell.row;
+            col = cell.col;
+        }
+    }
 
     return true;
+}
+
+bool isValid(int board[kGridSize][kGridSize], int row, int col, int num) {
+    for (int i = 0; i < kGridSize; ++i) {
+        if (board[row][i] == num || board[i][col] == num) {
+            return false;
+        }
+    }
+
+    const int startRow = (row / kBoxSize) * kBoxSize;
+    const int startCol = (col / kBoxSize) * kBoxSize;
+
+    for (int r = startRow; r < startRow + kBoxSize; ++r) {
+        for (int c = startCol; c < startCol + kBoxSize; ++c) {
+            if (board[r][c] == num) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+vector<int> getLCV(
+    int board[kGridSize][kGridSize], int row, int col
+) {
+    vector<int> validCandidates;
+
+    for (int num = 1; num <= kGridSize; ++num) {
+        if (isValid(board, row, col, num)) {
+            validCandidates.push_back(num);
+        }
+    }
+
+    vector<pair<int, int>> candidateScores;
+
+    for (int candidate : validCandidates) {
+        int affectedCellCount = 0;
+
+        for (int c = 0; c < kGridSize; ++c) {
+            if (c != col && board[row][c] == 0 &&
+                isValid(board, row, c, candidate)) {
+                ++affectedCellCount;
+            }
+        }
+
+        for (int r = 0; r < kGridSize; ++r) {
+            if (r != row && board[r][col] == 0 &&
+                isValid(board, r, col, candidate)) {
+                ++affectedCellCount;
+            }
+        }
+
+        const int startRow = (row / kBoxSize) * kBoxSize;
+        const int startCol = (col / kBoxSize) * kBoxSize;
+
+        for (int r = startRow; r < startRow + kBoxSize; ++r) {
+            for (int c = startCol; c < startCol + kBoxSize; ++c) {
+                if (r == row || c == col || board[r][c] != 0) {
+                    continue;
+                }
+
+                if (isValid(board, r, c, candidate)) {
+                    ++affectedCellCount;
+                }
+            }
+        }
+
+        candidateScores.push_back({affectedCellCount, candidate});
+    }
+
+    sort(candidateScores.begin(), candidateScores.end());
+
+    vector<int> orderedCandidates;
+    for (const auto& score : candidateScores) {
+        orderedCandidates.push_back(score.second);
+    }
+
+    return orderedCandidates;
+}
+
+bool forwardChecking(
+    int board[kGridSize][kGridSize], int row, int col
+) {
+    for (int i = 0; i < kGridSize; ++i) {
+        if (board[row][i] == 0 && !hasCandidate(board, row, i)) {
+            return false;
+        }
+
+        if (board[i][col] == 0 && !hasCandidate(board, i, col)) {
+            return false;
+        }
+    }
+
+    const int startRow = (row / kBoxSize) * kBoxSize;
+    const int startCol = (col / kBoxSize) * kBoxSize;
+
+    for (int r = startRow; r < startRow + kBoxSize; ++r) {
+        for (int c = startCol; c < startCol + kBoxSize; ++c) {
+            if (r == row || c == col || board[r][c] != 0) {
+                continue;
+            }
+
+            if (!hasCandidate(board, r, c)) {
+                return false;
+            }
+        }
+    }
+
+    return true;
+}
+
+bool solveSudoku(int board[kGridSize][kGridSize]) {
+    int emptyRow;
+    int emptyCol;
+
+    if (!findEmptyCell(board, emptyRow, emptyCol)) {
+        return true;
+    }
+
+    const vector<int> candidates =
+        getLCV(board, emptyRow, emptyCol);
+
+    for (int num : candidates) {
+        board[emptyRow][emptyCol] = num;
+
+        if (!forwardChecking(board, emptyRow, emptyCol)) {
+            board[emptyRow][emptyCol] = 0;
+            continue;
+        }
+
+        if (solveSudoku(board)) {
+            return true;
+        }
+
+        board[emptyRow][emptyCol] = 0;
+    }
+
+    return false;
 }
