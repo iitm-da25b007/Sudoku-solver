@@ -1,6 +1,7 @@
 #include <iostream>
 #include "sudoku.h"
 #include <set>
+#include <vector>
 using namespace std;
 
 void printBoard(int board[9][9]){
@@ -24,17 +25,51 @@ void printBoard(int board[9][9]){
     }
 }
 
-bool findEmptyCell(int board[9][9], int &row, int &col){
-    for (int i = 0; i < 9; i++){
-        for (int j = 0; j < 9; j++){
-            if (board[i][j]==0){
-                row = i;
-                col = j;
-                return true;
+bool findEmptyCell(int board[9][9], int &row, int &col) {
+    vector<vector<int>> empty_cells{};
+    for (int i = 0; i < 9; i++) {
+        for (int j = 0; j < 9; j++) {
+            if (board[i][j] == 0) {
+                empty_cells.push_back({i, j, 0});
             }
         }
     }
-    return false;
+
+    if (empty_cells.size() == 0) {
+        return false;
+    }
+
+    for (auto &cell : empty_cells) {
+        int r = cell[0];
+        int c = cell[1];
+
+        for (int num = 1; num < 10; num++) {
+            if (isValid(board, r, c, num)) {
+                cell[2]++;
+            }
+        }
+    }
+
+    int lowest = 10;
+
+    for (auto cell : empty_cells) {
+        int r = cell[0];
+        int c = cell[1];
+
+        if (cell[2] == 0) {
+            row = r;
+            col = c;
+            return true;
+        }
+
+        if (cell[2] < lowest) {
+            row = r;
+            col = c;
+            lowest = cell[2];
+        }
+    }
+
+    return true;
 }
 
 bool isValid(int board[9][9], int row, int col, int num){
