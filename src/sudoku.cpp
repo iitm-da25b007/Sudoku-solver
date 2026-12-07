@@ -5,8 +5,9 @@
 #include <vector>
 
 #include "sudoku.h"
-
 using namespace std;
+
+long long recursionCalls = 0;
 
 namespace {
 constexpr int kGridSize = 9;
@@ -245,8 +246,13 @@ bool forwardChecking(
 }
 
 bool solveSudoku(int board[kGridSize][kGridSize]) {
+    ++recursionCalls;
     int emptyRow;
     int emptyCol;
+
+    if (!isBoardValid(board)) {
+        return false;
+    }
 
     if (!findEmptyCell(board, emptyRow, emptyCol)) {
         return true;

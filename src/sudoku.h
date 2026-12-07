@@ -24,4 +24,6 @@ bool forwardChecking(int board[9][9], int row, int col);
 // Solve Sudoku using backtracking with heuristics
 bool solveSudoku(int board[9][9]);
 
+extern long long recursionCalls;
+
 #endif
