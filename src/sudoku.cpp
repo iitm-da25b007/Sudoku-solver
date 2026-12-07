@@ -1,6 +1,5 @@
 #include <algorithm>
 #include <iostream>
-#include <set>
 #include <utility>
 #include <vector>
 
@@ -47,8 +46,8 @@ void printBoard(int board[kGridSize][kGridSize]) {
 
 bool isBoardValid(int board[kGridSize][kGridSize]) {
     for (int i = 0; i < kGridSize; ++i) {
-        set<int> rowValues;
-        set<int> colValues;
+        bool rowSeen[kGridSize + 1] = {};
+        bool colSeen[kGridSize + 1] = {};
 
         for (int j = 0; j < kGridSize; ++j) {
             const int rowValue = board[i][j];
@@ -59,81 +58,78 @@ bool isBoardValid(int board[kGridSize][kGridSize]) {
                 return false;
             }
 
-            if (rowValue != 0 && !rowValues.insert(rowValue).second) {
-                return false;
+            if (rowValue != 0) {
+                if (rowSeen[rowValue]) {
+                    return false;
+                }
+                rowSeen[rowValue] = true;
             }
 
-            if (colValue != 0 && !colValues.insert(colValue).second) {
-                return false;
+            if (colValue != 0) {
+                if (colSeen[colValue]) {
+                    return false;
+                }
+                colSeen[colValue] = true;
             }
         }
     }
 
     for (int boxRow = 0; boxRow < kBoxSize; ++boxRow) {
         for (int boxCol = 0; boxCol < kBoxSize; ++boxCol) {
-            set<int> boxValues;
+            bool boxSeen[kGridSize + 1] = {};
             const int startRow = boxRow * kBoxSize;
             const int startCol = boxCol * kBoxSize;
 
             for (int row = startRow; row < startRow + kBoxSize; ++row) {
                 for (int col = startCol; col < startCol + kBoxSize; ++col) {
                     const int value = board[row][col];
-
-                    if (value != 0 && !boxValues.insert(value).second) {
-                        return false;
+                    if (value != 0) {
+                        if (boxSeen[value]) {
+                            return false;
+                        }
+                        boxSeen[value] = true;
                     }
                 }
             }
         }
     }
+
     return true;
 }
 
 bool findEmptyCell(int board[kGridSize][kGridSize], int& row, int& col) {
-    struct EmptyCell {
-        int row;
-        int col;
-        int candidateCount;
-    };
+    int lowestCandidateCount = kGridSize + 1;
+    bool foundEmptyCell = false;
 
-    vector<EmptyCell> emptyCells;
     for (int r = 0; r < kGridSize; ++r) {
         for (int c = 0; c < kGridSize; ++c) {
-            if (board[r][c] == 0) {
-                emptyCells.push_back({r, c, 0});
+            if (board[r][c] != 0) {
+                continue;
+            }
+
+            foundEmptyCell = true;
+            int candidateCount = 0;
+            for (int num = 1; num <= kGridSize; ++num) {
+                if (isValid(board, r, c, num)) {
+                    ++candidateCount;
+                }
+            }
+
+            if (candidateCount == 0) {
+                row = r;
+                col = c;
+                return true;
+            }
+
+            if (candidateCount < lowestCandidateCount) {
+                lowestCandidateCount = candidateCount;
+                row = r;
+                col = c;
             }
         }
     }
 
-    if (emptyCells.empty()) {
-        return false;
-    }
-
-    for (EmptyCell& cell : emptyCells) {
-        for (int num = 1; num <= kGridSize; ++num) {
-            if (isValid(board, cell.row, cell.col, num)) {
-                ++cell.candidateCount;
-            }
-        }
-    }
-
-    int lowestCandidateCount = kGridSize + 1;
-
-    for (const EmptyCell& cell : emptyCells) {
-        if (cell.candidateCount == 0) {
-            row = cell.row;
-            col = cell.col;
-            return true;
-        }
-
-        if (cell.candidateCount < lowestCandidateCount) {
-            lowestCandidateCount = cell.candidateCount;
-            row = cell.row;
-            col = cell.col;
-        }
-    }
-
-    return true;
+    return foundEmptyCell;
 }
 
 bool isValid(int board[kGridSize][kGridSize], int row, int col, int num) {
@@ -245,14 +241,11 @@ bool forwardChecking(
     return true;
 }
 
-bool solveSudoku(int board[kGridSize][kGridSize]) {
+namespace {
+bool solveSudokuHelper(int board[kGridSize][kGridSize]) {
     ++recursionCalls;
     int emptyRow;
     int emptyCol;
-
-    if (!isBoardValid(board)) {
-        return false;
-    }
 
     if (!findEmptyCell(board, emptyRow, emptyCol)) {
         return true;
@@ -269,7 +262,7 @@ bool solveSudoku(int board[kGridSize][kGridSize]) {
             continue;
         }
 
-        if (solveSudoku(board)) {
+        if (solveSudokuHelper(board)) {
             return true;
         }
 
@@ -277,4 +270,13 @@ bool solveSudoku(int board[kGridSize][kGridSize]) {
     }
 
     return false;
+}
+}  // namespace
+
+bool solveSudoku(int board[kGridSize][kGridSize]) {
+    if (!isBoardValid(board)) {
+        return false;
+    }
+
+    return solveSudokuHelper(board);
 }

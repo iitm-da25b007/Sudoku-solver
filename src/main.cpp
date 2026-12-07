@@ -1,4 +1,5 @@
 #include<iostream>
+#include <cstdlib>
 #include "sudoku.h"
 using namespace std;
 
@@ -38,7 +39,10 @@ int main(){
 
         cout << "Enter row number (0 to stop): ";
         int row;
-        cin >> row;
+        if (!(cin >> row)) {
+            cout << "Invalid input! Please enter a number.\n";
+            return 1;
+        }
 
         while (row != 0) {
             if (row < 0 || row > 9) {
@@ -46,11 +50,17 @@ int main(){
                 cout << "Invalid row number\n";
                 printBoard(board);
                 cout << "Enter row number (0 to stop): ";
-                cin >> row;
+                if (!(cin >> row)) {
+                    cout << "Invalid input! Please enter a number.\n";
+                    return 1;
+                }
             } else {
                 int col;
                 cout << "Enter column number (0 to stop): ";
-                cin >> col;
+                if (!(cin >> col)) {
+                    cout << "Invalid input! Please enter a number.\n";
+                    return 1;
+                }
 
                 while (col != 0) {
                     if (col < 0 || col > 9) {
@@ -59,12 +69,18 @@ int main(){
                         printBoard(board);
                         cout << "Enter row number (0 to stop): " << row << endl;
                         cout << "Enter column number (0 to stop): ";
-                        cin >> col;
+                        if (!(cin >> col)) {
+                            cout << "Invalid input! Please enter a number.\n";
+                            return 1;
+                        }
                     } 
                     else {
                         cout << "Enter number (0 to clear cell): ";
                         int num;
-                        cin >> num;
+                        if (!(cin >> num)) {
+                            cout << "Invalid input! Please enter a number.\n";
+                            return 1;
+                        }
 
                         if (num >= 0 && num <= 9) {
                             if (num == 0) {
@@ -94,7 +110,10 @@ int main(){
 
                             cout << "Enter row number (0 to stop): " << row << endl;
                             cout << "Enter column number (0 to stop): ";
-                            cin >> col;
+                            if (!(cin >> col)) {
+                                cout << "Invalid input! Please enter a number.\n";
+                                return 1;
+                            }
                         } 
                         else {
                             clearScreen();
@@ -111,7 +130,10 @@ int main(){
                 printBoard(board);
 
                 cout << "Enter row number (0 to stop): ";
-                cin >> row;
+                if (!(cin >> row)) {
+                    cout << "Invalid input! Please enter a number.\n";
+                    return 1;
+                }
             }
         }
     }
