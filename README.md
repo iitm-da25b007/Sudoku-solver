@@ -52,7 +52,7 @@ begins.
 From the project root, compile the source files:
 
 ``` bash
-g++ -std=c++11 src/main.cpp src/sudoku.cpp -o sudoku
+g++ -std=c++20 src/main.cpp src/sudoku.cpp -o sudoku
 ```
 
 ## Run
